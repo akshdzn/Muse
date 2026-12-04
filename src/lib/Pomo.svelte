@@ -9,6 +9,7 @@
         CheckFat,
     } from "phosphor-svelte";
 
+    import { onDestroy } from "svelte";
     import Scritto from "@scritto/svelte";
 
     import AlarmSound from "/analogAlarm.mp3";
@@ -31,37 +32,45 @@
         );
     }
 
-    let timer;
     let timeRemaining = currentModeTime;
     let isTimerRunning = false;
     let isTimerFinished = true;
+
+    const timerWorker = new Worker(
+        new URL("./pomoWorker.js", import.meta.url),
+        { type: "module" },
+    );
+
+    timerWorker.onmessage = ({ data }) => {
+        if (data.type === "tick") {
+            timeRemaining = data.timeRemaining;
+        } else if (data.type === "done") {
+            resetPomo();
+            AlarmAudio.play();
+        }
+    };
+
+    onDestroy(() => {
+        timerWorker.terminate();
+    });
 
     function startPomo() {
         if (!isTimerRunning && !isEditOpen) {
             isTimerRunning = true;
             isTimerFinished = false;
-            timer = setInterval(() => {
-                if (timeRemaining > 0) {
-                    timeRemaining -= 1;
-                }
-            }, 1000);
+            timerWorker.postMessage({ type: "start", timeRemaining });
         }
-    }
-
-    $: if (timeRemaining < 1) {
-        resetPomo();
-        AlarmAudio.play();
     }
 
     function pausePomo() {
         if (isTimerRunning) {
-            clearInterval(timer);
+            timerWorker.postMessage({ type: "pause" });
             isTimerRunning = false;
         }
     }
 
     function resetPomo() {
-        clearInterval(timer);
+        timerWorker.postMessage({ type: "reset" });
         isTimerRunning = false;
         isTimerFinished = true;
         timeRemaining = currentModeTime;
