@@ -1,7 +1,5 @@
 # Muse
 A pomodoro timer app that's designed with care 🌱
-- Currently in beta
-- All the features are implemented (just need some polishing and animations)
 
 *Features*
 -------
@@ -11,8 +9,6 @@ A pomodoro timer app that's designed with care 🌱
 
 *Under Dev Features*
 ---
-- Animations
 - Proper Mobile Layout
 - Ui Sounds
-- Themes 
-- Interactivity
+- Themes
